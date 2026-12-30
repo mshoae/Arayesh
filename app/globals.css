@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --paper: 246 241 232;
+  --surface: 255 252 247;
+  --ink: 20 34 29;
+  --ink-soft: 55 71 63;
+  --muted: 90 104 96;
+  --pine: 27 54 46;
+  --pine-deep: 12 29 24;
+  --pine-soft: 46 82 70;
+  --clay: 168 74 38;
+  --clay-deep: 138 56 26;
+  --sand: 232 201 155;
+  --sand-soft: 244 231 212;
+  --sage: 222 232 223;
+  --sage-deep: 72 102 86;
+  --plum: 111 84 120;
+  --plum-soft: 240 233 241;
+  --blush: 242 225 213;
+  --line: 224 214 200;
+  --ring: 168 74 38;
+  --danger: 176 38 30;
+  --success: 43 104 77;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink-soft antialiased;
+    min-height: 100dvh;
+    font-size: 16px;
+    line-height: 1.9;
+    text-rendering: optimizeLegibility;
+    background-image:
+      radial-gradient(58rem 38rem at 88% -8%, rgb(var(--sand) / 0.34), transparent 62%),
+      radial-gradient(48rem 34rem at 0% 8%, rgb(var(--sage) / 0.6), transparent 58%);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply text-ink;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: rgb(var(--clay));
+    color: rgb(var(--surface));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: 3px;
+  }
+
+  a,
+  button,
+  [role="button"],
+  summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  summary {
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:right-4 focus:top-4 focus:z-[100] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-pine focus:px-5 focus:text-sm focus:font-bold focus:text-paper focus:shadow-lift;
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
+  }
+
+  .focus-ring-dark {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand focus-visible:ring-offset-2 focus-visible:ring-offset-pine-deep;
+  }
+
+  .focus-ring-clay {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand focus-visible:ring-offset-2 focus-visible:ring-offset-clay;
+  }
+
+  /* شناور بودن ملایم کارت‌ها و باکس‌ها (با translate تا با hover transform تداخل نکند) */
+  .float-card {
+    animation: float-card 6.4s ease-in-out infinite;
+    animation-delay: -1.6s;
+    will-change: translate;
+  }
+
+  .float-card:nth-child(2n) {
+    animation-duration: 7.4s;
+    animation-delay: -2.9s;
+  }
+
+  .float-card:nth-child(3n) {
+    animation-duration: 8.2s;
+    animation-delay: -4.3s;
+  }
+}
+
+@keyframes float-card {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+@layer utilities {
+  .texture-grain {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .texture-grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.2;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+
+  .ring-pattern {
+    background-image: radial-gradient(rgb(var(--pine) / 0.13) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

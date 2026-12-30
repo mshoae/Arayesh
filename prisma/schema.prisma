@@ -1,0 +1,103 @@
+// اسکیمای دیتابیس — سامانهٔ نوبت‌دهی حضوری آرایشگاه
+// SQLite برای توسعه؛ برای تغییر به Postgres کافی است provider را عوض کنید
+// و مقادیر String زیر را به enum واقعی تبدیل کنید.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// نقش کاربر در سیستم — Role (lib/domain/roles.ts)
+model User {
+  id           String    @id @default(cuid())
+  phone        String?   @unique
+  username     String?   @unique
+  passwordHash String?
+  fullName     String
+  role         String    @default("GUEST")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  tickets Ticket[]
+
+  @@index([role])
+}
+
+/// کد یک‌بارمصرف ورود با پیامک
+model OtpCode {
+  id         String    @id @default(cuid())
+  phone      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}
+
+/// صندلی/ایستگاه خدمات
+model Station {
+  id        String   @id @default(cuid())
+  name      String
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tickets Ticket[]
+
+  @@index([isActive, sortOrder])
+}
+
+/// نوبت (بلیت) مشتری در صف — TicketStatus (lib/domain/tickets.ts)
+model Ticket {
+  id           String    @id @default(cuid())
+  ticketNumber Int       @unique
+  stationId    String
+  userId       String
+  fullName     String
+  phone        String
+  status       String    @default("WAITING")
+  note         String?
+  createdAt    DateTime  @default(now())
+  servingAt    DateTime?
+  finishedAt   DateTime?
+
+  station Station @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([stationId, status, createdAt])
+  @@index([status, createdAt])
+}
+
+/// استاد/آرایشگر — بخش معرفی عمومی سایت
+model Stylist {
+  id              String  @id @default(cuid())
+  displayName     String
+  specialty       String
+  bio             String
+  experienceYears Int     @default(0)
+  isActive        Boolean @default(true)
+  sortOrder       Int     @default(0)
+
+  @@index([isActive, sortOrder])
+}
+
+/// تنظیمات کلیدی (مثل سقف ظرفیت انتظار) — بدون نیاز به deploy
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+/// نگاشت شماره تلفن به chat_id بله — برای ارسال پیام از طریق ربات
+model BaleChatMapping {
+  phone     String   @id
+  chatId    BigInt
+  updatedAt DateTime @updatedAt
+}
